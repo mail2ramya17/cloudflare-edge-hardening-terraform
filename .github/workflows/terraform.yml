@@ -6,15 +6,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
       - run: terraform init -backend=false -input=false
       - run: terraform validate
       - name: Render generated WAF expressions (review aid)
+        timeout-minutes: 2
         env:
           CLOUDFLARE_API_TOKEN: "0000000000000000000000000000000000000000"
         run: |
