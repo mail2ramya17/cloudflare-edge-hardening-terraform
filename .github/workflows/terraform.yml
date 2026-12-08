@@ -1,0 +1,22 @@
+name: terraform
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - name: Render generated WAF expressions (review aid)
+        env:
+          CLOUDFLARE_API_TOKEN: "0000000000000000000000000000000000000000"
+        run: |
+          echo 'local.probe_expr' | terraform console -var zone_id=ci
+          echo 'local.ua_expr'    | terraform console -var zone_id=ci

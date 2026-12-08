@@ -1,0 +1,6 @@
+zone_id     = "your-zone-id"
+action_mode = "log" # change to "block" after reviewing Security Events
+allowed_ips = [
+  # "203.0.113.10", # CI runner egress
+  # "198.51.100.0/24", # monitoring / partner range
+]
